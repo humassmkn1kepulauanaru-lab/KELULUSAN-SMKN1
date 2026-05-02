@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengumuman Kelulusan</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #667eea, #764ba2);
+      color: #333;
+      text-align: center;
+      padding: 30px;
+    }
+
+    .container {
+      background: #fff;
+      padding: 25px;
+      border-radius: 20px;
+      max-width: 500px;
+      margin: auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    input, .file-input {
+      padding: 10px;
+      width: 85%;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #667eea;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #5a67d8;
+    }
+
+    .result {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .lulus {
+      color: green;
+      animation: pop 0.5s ease;
+    }
+
+    .tidak {
+      color: red;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.8); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgA..." alt="Logo Sekolah" style="width:100px; border-radius:50%; margin-bottom:10px;">
+    <h2>SMK NEGERI 1 KEPULAUAN ARU</h2>
+    <h1>🎓 Pengumuman Kelulusan</h1>
+    <p style="margin-top:-5px; font-weight:600;">Tahun Pelajaran 2025/2026</p>
+    <p>Upload file Excel atau masukkan NISN</p>
+
+    <input type="file" id="fileInput" class="file-input" accept=".xlsx, .xls">
+    <br>
+    <input type="text" id="nisn" placeholder="Masukkan NISN">
+    <br>
+    <button onclick="cekKelulusan()">Cek Kelulusan</button>
+
+    <div class="result" id="hasil"></div>
+  </div>
+
+  <script>
+    let dataSiswa = {
+"0076635979": { nama: "ABRAHAM UNTAYANA", status: "LULUS" },
+"3077507922": { nama: "ALBERTO MONEYAI", status: "LULUS" },
+"0083050451": { nama: "ALFRENDI TABELA", status: "LULUS" },
+"0082218049": { nama: "BARCE RAHAYAAN", status: "LULUS" },
+"0081123456": { nama: "CONTOH SISWA 1", status: "LULUS" },
+"0081123457": { nama: "CONTOH SISWA 2", status: "TIDAK LULUS" },
+"0081123458": { nama: "CONTOH SISWA 3", status: "LULUS" }
+};
+
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+
+      reader.onload = function(e) {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const json = XLSX.utils.sheet_to_json(sheet);
+
+        dataSiswa = {};
+        json.forEach(row => {
+          dataSiswa[row.NISN] = {
+            nama: row.Nama,
+            status: row.Status
+          };
+        });
+
+        alert('Data berhasil diupload!');
+      };
+
+      reader.readAsArrayBuffer(file);
+    });
+
+    function cekKelulusan() {
+      const nisn = document.getElementById("nisn").value;
+      const hasil = document.getElementById("hasil");
+
+      if (dataSiswa[nisn]) {
+        const siswa = dataSiswa[nisn];
+
+        if (siswa.status.toUpperCase() === "LULUS") {
+          hasil.innerHTML = `🎉 Selamat ${siswa.nama}!<br>Anda DINYATAKAN LULUS`;
+          hasil.className = "result lulus";
+        } else {
+          hasil.innerHTML = `Mohon maaf ${siswa.nama},<br>Anda BELUM LULUS`;
+          hasil.className = "result tidak";
+        }
+      } else {
+        hasil.innerHTML = "Data tidak ditemukan";
+        hasil.className = "result";
+      }
+    }
+  </script>
+  <div style="margin-top:30px;font-size:12px;color:#666;">
+    © 2026 SMK Contoh Indonesia - Sistem Pengumuman Kelulusan
+  </div>
+  <script>
+    // PASSWORD PROTECTION
+    const password = "lulus2026";
+    let unlocked = false;
+
+    function cekAkses() {
+      const input = prompt("Masukkan password untuk membuka pengumuman:");
+      if (input === password) {
+        unlocked = true;
+        alert("Akses diterima");
+      } else {
+        alert("Password salah!");
+      }
+    }
+
+    // COUNTDOWN (atur tanggal pengumuman)
+    const targetDate = new Date("May 10, 2026 10:00:00").getTime();
+    const countdownEl = document.createElement("p");
+    countdownEl.style.fontWeight = "bold";
+    document.querySelector(".container").prepend(countdownEl);
+
+    const timer = setInterval(function() {
+      const now = new Date().getTime();
+      const distance = targetDate - now;
+
+      if (distance < 0) {
+        clearInterval(timer);
+        countdownEl.innerHTML = "Pengumuman sudah dibuka";
+      } else {
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        countdownEl.innerHTML = `Pengumuman dibuka dalam: ${days}h ${hours}j ${minutes}m ${seconds}d`;
+      }
+    }, 1000);
+
+    // MODIFIKASI CEK KELULUSAN
+    const oldCek = cekKelulusan;
+    cekKelulusan = function() {
+      if (!unlocked) {
+        cekAkses();
+        if (!unlocked) return;
+      }
+      oldCek();
+    }
+  </script>
+</body>
+</html>
